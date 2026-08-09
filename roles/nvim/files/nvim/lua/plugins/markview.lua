@@ -1,6 +1,84 @@
 return {
 	"OXY2DEV/markview.nvim",
 	config = function()
+		local markdown_highlights = require("config.markdown.highlights")
+
+		local function apply_markview_highlights()
+			local lushwal_palette = markdown_highlights.get_lushwal_palette()
+
+			if lushwal_palette then
+				for level, fg in ipairs(lushwal_palette.headings) do
+					local palette_name = "MarkviewPalette" .. level
+					local palette = markdown_highlights.get_hl(palette_name)
+
+					vim.api.nvim_set_hl(0, palette_name, {
+						fg = fg,
+						bg = palette.bg,
+					})
+					vim.api.nvim_set_hl(0, palette_name .. "Fg", { fg = fg })
+					vim.api.nvim_set_hl(0, palette_name .. "Sign", { fg = fg })
+				end
+			end
+
+			for level = 1, 6 do
+				vim.api.nvim_set_hl(
+					0,
+					"MarkviewHeading" .. level,
+					markdown_highlights.inherit("MarkviewPalette" .. level, { bold = true })
+				)
+				vim.api.nvim_set_hl(
+					0,
+					"MarkviewHeading" .. level .. "Sign",
+					markdown_highlights.inherit("MarkviewPalette" .. level .. "Sign", { bold = true })
+				)
+			end
+
+			vim.api.nvim_set_hl(
+				0,
+				"MarkviewCheckboxStriked",
+				markdown_highlights.inherit("MarkviewPalette0Fg", {
+					fg = lushwal_palette and lushwal_palette.muted or nil,
+					strikethrough = true,
+				})
+			)
+			vim.api.nvim_set_hl(
+				0,
+				"MarkviewDataviewField",
+				markdown_highlights.inherit("MarkviewPalette5", { bold = true })
+			)
+
+			local yaml_groups = {
+				MarkviewYamlProperty = "MarkviewPalette5Fg",
+				MarkviewYamlType = "MarkviewPalette4Fg",
+				MarkviewYamlClass = "MarkviewPalette3Fg",
+				MarkviewYamlChildren = "MarkviewPalette6Fg",
+				MarkviewYamlTopic = "MarkviewPalette4Fg",
+				MarkviewYamlArea = "MarkviewPalette5Fg",
+				MarkviewYamlMaterial = "MarkviewPalette4Fg",
+				MarkviewYamlTitle = "MarkviewPalette1Fg",
+				MarkviewYamlId = "MarkviewPalette2Fg",
+				MarkviewYamlUrl = "MarkviewPalette5Fg",
+				MarkviewYamlThumbnail = "MarkviewPalette6Fg",
+				MarkviewYamlTags = "MarkviewPalette4Fg",
+				MarkviewYamlAliases = "MarkviewPalette2Fg",
+				MarkviewYamlCssClasses = "MarkviewPalette5Fg",
+				MarkviewYamlPublish = "MarkviewPalette4Fg",
+				MarkviewYamlPermalink = "MarkviewPalette3Fg",
+				MarkviewYamlDescription = "MarkviewPalette2Fg",
+				MarkviewYamlImage = "MarkviewPalette6Fg",
+				MarkviewYamlCover = "MarkviewPalette1Fg",
+			}
+
+			for group, source in pairs(yaml_groups) do
+				vim.api.nvim_set_hl(0, group, markdown_highlights.inherit(source, { bold = true }))
+			end
+		end
+
+		local function fold_summary_fg()
+			local lushwal_palette = markdown_highlights.get_lushwal_palette()
+			return lushwal_palette and lushwal_palette.muted or markdown_highlights.get_hl("Comment").fg
+		end
+
 		require("markview").setup({
 			preview = {
 				filetypes = { "markdown", "codecompanion" },
@@ -351,43 +429,9 @@ return {
 					end,
 				},
 			},
-			-- Define custom highlight groups for our styling
+			-- Apply custom highlight groups and folding for markdown buffers
 			on_attach = function()
-				-- Create highlight groups for headers and other elements
-				vim.cmd([[
-          " Header highlight groups with bold styling
-          highlight MarkviewHeading1 guifg=#1e90ff gui=bold
-          highlight MarkviewHeading2 guifg=#9370db gui=bold
-          highlight MarkviewHeading3 guifg=#3cb371 gui=bold
-          highlight MarkviewHeading4 guifg=#ff8c00 gui=bold
-          highlight MarkviewHeading5 guifg=#da70d6 gui=bold
-          highlight MarkviewHeading6 guifg=#cd5c5c gui=bold
-          " Strikethrough for completed tasks
-          highlight MarkviewCheckboxStriked gui=strikethrough guifg=#888888
-          " Dataview field highlight with background color
-          highlight MarkviewDataviewField guifg=#000000 guibg=#e0f0ff gui=bold
-          
-          " YAML frontmatter highlight groups
-          highlight MarkviewYamlProperty guifg=#7e7eff gui=bold
-          highlight MarkviewYamlType guifg=#ff7e7e gui=bold
-          highlight MarkviewYamlClass guifg=#7eff7e gui=bold
-          highlight MarkviewYamlChildren guifg=#ff7eff gui=bold
-          highlight MarkviewYamlTopic guifg=#ffaa7e gui=bold
-          highlight MarkviewYamlArea guifg=#7effff gui=bold
-          highlight MarkviewYamlMaterial guifg=#ff7e7e gui=bold
-          highlight MarkviewYamlTitle guifg=#ffff7e gui=bold
-          highlight MarkviewYamlId guifg=#7e7eff gui=bold
-          highlight MarkviewYamlUrl guifg=#7effaa gui=bold
-          highlight MarkviewYamlThumbnail guifg=#ff7eaa gui=bold
-          highlight MarkviewYamlTags guifg=#ffaa7e gui=bold
-          highlight MarkviewYamlAliases guifg=#aa7eff gui=bold
-          highlight MarkviewYamlCssClasses guifg=#7effff gui=bold
-          highlight MarkviewYamlPublish guifg=#ff7e7e gui=bold
-          highlight MarkviewYamlPermalink guifg=#7eff7e gui=bold
-          highlight MarkviewYamlDescription guifg=#7e7eff gui=bold
-          highlight MarkviewYamlImage guifg=#ff7eaa gui=bold
-          highlight MarkviewYamlCover guifg=#ffff7e gui=bold
-        ]])
+				apply_markview_highlights()
 				-- Setup folding for markdown files
 				if vim.bo.filetype == "markdown" then
 					-- Removes the ••• part
@@ -399,6 +443,13 @@ return {
 				end
 			end,
 		})
+
+		apply_markview_highlights()
+		vim.api.nvim_create_autocmd({ "VimEnter", "ColorScheme" }, {
+			group = vim.api.nvim_create_augroup("MarkviewThemeOverrides", { clear = true }),
+			callback = apply_markview_highlights,
+		})
+
 		-- Define the custom fold text function
 		vim.keymap.set("n", "<leader>mm", ":Markview toggle<CR>", { noremap = true, silent = true })
 		_G.heading_foldtext = function()
@@ -435,7 +486,7 @@ return {
 			return {
 				{ icon, { fg = vim.api.nvim_get_hl(0, { name = hl_group }).fg } },
 				{ content:gsub("^%s", ""), { fg = vim.api.nvim_get_hl(0, { name = hl_group }).fg } },
-				{ string.format(" [%d lines]", to - from), { fg = "#888888" } },
+				{ string.format(" [%d lines]", to - from), { fg = fold_summary_fg() } },
 			}
 		end
 	end,

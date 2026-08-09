@@ -1,6 +1,24 @@
 -- Store the floating window ID to manage it properly
 local title_win_id = nil
 local title_buf_id = nil
+local markdown_highlights = require("config.markdown.highlights")
+
+local function apply_title_highlight()
+	local lushwal_palette = markdown_highlights.get_lushwal_palette()
+	if lushwal_palette then
+		vim.api.nvim_set_hl(0, "MarkdownTitleFloat", {
+			bg = "NONE",
+			fg = lushwal_palette.title,
+			italic = true,
+		})
+		return
+	end
+
+	vim.api.nvim_set_hl(0, "MarkdownTitleFloat", markdown_highlights.inherit("Title", {
+		bg = "NONE",
+		italic = true,
+	}))
+end
 
 -- Function to close existing title window if it exists
 local function close_title_window()
@@ -85,17 +103,14 @@ local function display_title_in_corner()
 		focusable = false,
 	}
 
+	apply_title_highlight()
+
 	-- Create the floating window
 	title_win_id = vim.api.nvim_open_win(title_buf_id, false, opts)
 
 	-- Set window options for a discreet appearance
 	vim.api.nvim_win_set_option(title_win_id, "winblend", 0) -- No transparency needed since we'll have no background
 	vim.api.nvim_win_set_option(title_win_id, "winhighlight", "Normal:MarkdownTitleFloat")
-
-	-- Create highlight group for the title window - discreet style
-	vim.cmd([[
-        highlight default MarkdownTitleFloat guibg=NONE guifg=#6e88a6 gui=italic
-    ]])
 end
 
 -- Function to update window position when resizing
@@ -137,12 +152,10 @@ vim.api.nvim_create_autocmd("VimResized", {
 -- Handle colorscheme changes
 vim.api.nvim_create_autocmd("ColorScheme", {
 	group = augroup,
-	callback = function()
-		vim.cmd([[
-            highlight default MarkdownTitleFloat guibg=NONE guifg=#6e88a6 gui=italic
-        ]])
-	end,
+	callback = apply_title_highlight,
 })
+
+apply_title_highlight()
 
 -- Initial run for current buffer if it's markdown
 if vim.bo.filetype == "markdown" then
