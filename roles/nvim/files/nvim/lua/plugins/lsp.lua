@@ -17,6 +17,7 @@ return {
 			local ensure_installed = {
 				"ts_ls",
 				"ansiblels",
+				"cucumber_language_server",
 				-- "html",
 				-- "cssls",
 				"tailwindcss",
@@ -84,6 +85,18 @@ return {
 		lazy = false,
 		config = function()
 			local diagnostics_enabled = true
+			local cucumber_project_config_directory = ".editor"
+			local cucumber_project_config_name = "cucumber-lsp.json"
+			local cucumber_project_config_path =
+				vim.fs.joinpath(cucumber_project_config_directory, cucumber_project_config_name)
+			local cucumber_root_markers = {
+				".git",
+				"package.json",
+				"pyproject.toml",
+				"go.mod",
+				"pom.xml",
+				"Gemfile",
+			}
 			vim.g.lsp_semantic_tokens_enabled = false
 
 			local function apply_semantic_tokens(bufnr, enabled)
@@ -188,6 +201,133 @@ return {
 ]])
 			local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
+			local function cucumber_manifest_error(config_path, message)
+				vim.notify(
+					string.format("Invalid Cucumber LSP manifest at %s: %s", config_path, message),
+					vim.log.levels.ERROR
+				)
+			end
+
+			local function validate_cucumber_string_list(value, key)
+				if not vim.islist(value) then
+					return false, key .. " must be an array of strings"
+				end
+
+				for index, item in ipairs(value) do
+					if type(item) ~= "string" then
+						return false, string.format("%s[%d] must be a string", key, index)
+					end
+				end
+
+				return true
+			end
+
+			local function validate_cucumber_parameter_types(value)
+				if not vim.islist(value) then
+					return false, "parameterTypes must be an array"
+				end
+
+				for index, item in ipairs(value) do
+					if type(item) ~= "table" or vim.islist(item) then
+						return false, string.format("parameterTypes[%d] must be an object", index)
+					end
+
+					for key in pairs(item) do
+						if key ~= "name" and key ~= "regexp" then
+							return false,
+								string.format("parameterTypes[%d].%s is not a supported key", index, key)
+						end
+					end
+
+					if type(item.name) ~= "string" or item.name == "" then
+						return false, string.format("parameterTypes[%d].name must be a non-empty string", index)
+					end
+
+					if type(item.regexp) ~= "string" or item.regexp == "" then
+						return false, string.format("parameterTypes[%d].regexp must be a non-empty string", index)
+					end
+				end
+
+				return true
+			end
+
+			local function validate_cucumber_project_settings(settings, config_path)
+				if type(settings) ~= "table" or vim.islist(settings) then
+					cucumber_manifest_error(config_path, "manifest must be a JSON object")
+					return nil
+				end
+
+				for key, value in pairs(settings) do
+					if key == "features" or key == "glue" then
+						local ok, reason = validate_cucumber_string_list(value, key)
+						if not ok then
+							cucumber_manifest_error(config_path, reason)
+							return nil
+						end
+					elseif key == "parameterTypes" then
+						local ok, reason = validate_cucumber_parameter_types(value)
+						if not ok then
+							cucumber_manifest_error(config_path, reason)
+							return nil
+						end
+					elseif key == "snippetTemplates" then
+						if type(value) ~= "table" then
+							cucumber_manifest_error(config_path, "snippetTemplates must be an object")
+							return nil
+						end
+					else
+						cucumber_manifest_error(config_path, string.format("%s is not a supported key", key))
+						return nil
+					end
+				end
+
+				return settings
+			end
+
+			local function load_cucumber_project_settings(root_dir)
+				if type(root_dir) ~= "string" or root_dir == "" then
+					return nil
+				end
+
+				local config_path = vim.fs.joinpath(root_dir, cucumber_project_config_path)
+				if not vim.uv.fs_stat(config_path) then
+					return nil
+				end
+
+				local ok_read, lines = pcall(vim.fn.readfile, config_path)
+				if not ok_read then
+					cucumber_manifest_error(config_path, "failed to read manifest")
+					return nil
+				end
+
+				local ok_decode, decoded = pcall(vim.json.decode, table.concat(lines, "\n"))
+				if not ok_decode then
+					cucumber_manifest_error(config_path, decoded)
+					return nil
+				end
+
+				return validate_cucumber_project_settings(decoded, config_path)
+			end
+
+			local function cucumber_root_dir(bufnr, on_dir)
+				local start = vim.api.nvim_buf_get_name(bufnr)
+				if start == "" or vim.bo[bufnr].buftype ~= "" then
+					start = vim.uv.cwd()
+				end
+
+				local manifest = vim.fs.find(function(name, path)
+					return name == cucumber_project_config_name
+						and vim.fs.basename(vim.fs.dirname(path)) == cucumber_project_config_directory
+				end, { upward = true, path = start, type = "file", limit = 1 })[1]
+
+				if manifest then
+					on_dir(vim.fs.dirname(vim.fs.dirname(manifest)))
+					return
+				end
+
+				on_dir(vim.fs.root(start, cucumber_root_markers))
+			end
+
 			vim.lsp.config.ts_ls = {
 				capabilities = capabilities,
 				-- require("lsp_signature").on_attach(signature_config, bufnr),
@@ -212,17 +352,14 @@ return {
 			vim.lsp.config.cucumber_language_server = {
 				capabilities = capabilities,
 				cmd = { "cucumber-language-server", "--stdio" },
-				root_markers = { "package.json", ".git", "pyrightconfig.json", "README.md" },
-				settings = {
-					cucumber = {
-						features = { "features/**/*.feature" },
-						glue = {
-							"features/**/*.py",
-							"features/**/*.ts",
-							"features/**/*.js",
-						},
-					},
-				},
+				root_markers = cucumber_root_markers,
+				root_dir = cucumber_root_dir,
+				settings = {},
+				before_init = function(_, config)
+					local project_settings = load_cucumber_project_settings(config.root_dir)
+					config.settings = vim.deepcopy(config.settings or {})
+					config.settings.cucumber = project_settings
+				end,
 			}
 			vim.lsp.enable("cucumber_language_server")
 
