@@ -1,0 +1,20 @@
+[
+  {
+    "address": {{ media_jellyfin_mpv_shim_server_url | to_json }},
+    "Name": {{ media_jellyfin_mpv_shim_server_name | to_json }},
+    "Id": {{ media_jellyfin_mpv_shim_server_id | to_json }},
+    "Version": "0.0.0",
+    "DateLastAccessed": "1970-01-01T00:00:00Z",
+    "UserId": {{ media_jellyfin_mpv_shim_user_id | to_json }},
+    "AccessToken": {{ media_jellyfin_mpv_shim_access_token | to_json }},
+    "Users": [
+      {
+        "Id": {{ media_jellyfin_mpv_shim_user_id | to_json }},
+        "IsSignedInOffline": true
+      }
+    ],
+    "uuid": {{ media_jellyfin_mpv_shim_credential_uuid | to_json }},
+    "username": {{ media_jellyfin_mpv_shim_username | to_json }},
+    "connected": true
+  }
+]

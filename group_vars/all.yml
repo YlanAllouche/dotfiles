@@ -119,6 +119,17 @@ cloud_fly_enabled: false
 cloud_terraform_enabled: false
 oci_podman_enabled: false
 media_playlist_tools_enabled: false
+media_jellyfin_mpv_shim_enabled: false
+media_jellyfin_mpv_shim_hyprland_autostart_enabled: false
+media_jellyfin_mpv_shim_server_url: ""
+media_jellyfin_mpv_shim_server_name: ""
+media_jellyfin_mpv_shim_server_id: ""
+media_jellyfin_mpv_shim_user_id: ""
+media_jellyfin_mpv_shim_access_token: ""
+media_jellyfin_mpv_shim_credential_uuid: ""
+media_jellyfin_mpv_shim_username: ""
+media_jellyfin_mpv_shim_client_uuid: ""
+media_jellyfin_mpv_shim_player_name: "{{ ansible_facts['hostname'] | default(inventory_hostname) }}"
 tower_install_collections_enabled: true
 tower_collection_requirements_target_path: "{{ xdg_config_home }}/ansible/collections/requirements.yml"
 hyprland_allow_software_renderer: false

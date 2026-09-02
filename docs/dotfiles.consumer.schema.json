@@ -141,7 +141,9 @@
           "additionalProperties": false,
           "properties": {
             "enabled": { "type": "boolean" },
-            "playlist_tools_enabled": { "type": "boolean" }
+            "playlist_tools_enabled": { "type": "boolean" },
+            "jellyfin_mpv_shim_enabled": { "type": "boolean" },
+            "jellyfin_mpv_shim_hyprland_autostart_enabled": { "type": "boolean" }
           }
         },
         "games": {

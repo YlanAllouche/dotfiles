@@ -24,7 +24,7 @@ Role ownership reference. For entrypoints and profile layering, see `docs/playbo
 - `desktop`: dormant placeholder scope for GTK/theme/cursor config that is not wired yet.
 - `browser_base`: browser install, the managed `browser` launcher, and default-browser wiring for macOS/Linux.
 - `browser_personal`: tridactyl config, bitwarden toggle, tridactyl native host.
-- `media`: local music and media helpers such as mpd/ncmpcpp and Jellyfin/Kodi scripts.
+- `media`: local music and media helpers such as mpd/ncmpcpp, Jellyfin/Kodi scripts, and the released Jellyfin MPV Shim config/autostart wiring.
 - `games`: optional game-adjacent clients such as Moonlight; package-only by default.
 
 ## Editor and workflow roles

@@ -40,7 +40,7 @@ This repo is public. Private values should be injected by the consuming playbook
 - `identity`: git name/email, rclone config, optional key distribution
 - `email`: account-specific native config rendering from downstream `email_accounts` data
 - `games`: package-only public installs; private app state such as Moonlight pairing stays downstream/private
-- `media`: Jellyfin env or runtime secret lookup
+- `media`: local music helpers plus optional Jellyfin MPV Shim native config rendering from downstream-provided shim vars
 - `llm`: provider API keys and optional model overrides
 - `pim`: native config rendering for khal/vdirsyncer/gmailieer
 
@@ -48,6 +48,7 @@ This repo is public. Private values should be injected by the consuming playbook
 
 - See `custom_profile_templates/hyprland/vars/mail-accounts.yml` for a copyable public example of the `email_accounts` contract.
 - See `custom_profile_templates/linux-bitwarden/` for a consumer-side example that resolves Bitwarden items on the controller from one `vars/bitwarden.yml` file and then exports neutral vars like `email_accounts` and `identity_git_email` into the public roles.
+- Jellyfin MPV Shim support in the `media` role expects downstream-provided neutral vars such as server metadata, access token, client UUID, and player name when the feature is enabled. The public role does not prescribe how a wrapper resolves those values.
 - Avoid a single global env file.
 - Prefer the smallest scope that matches the application.
 - Keep consumer-side secret injection explicit and role-owned.

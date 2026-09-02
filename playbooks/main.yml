@@ -102,6 +102,8 @@
           browser_bitwarden_enabled: "{{ vars.get('browser_bitwarden_enabled') }}"
           media_enabled: "{{ vars.get('media_enabled') }}"
           media_playlist_tools_enabled: "{{ vars.get('media_playlist_tools_enabled') }}"
+          media_jellyfin_mpv_shim_enabled: "{{ vars.get('media_jellyfin_mpv_shim_enabled') }}"
+          media_jellyfin_mpv_shim_hyprland_autostart_enabled: "{{ vars.get('media_jellyfin_mpv_shim_hyprland_autostart_enabled') }}"
           games_enabled: "{{ vars.get('games_enabled') }}"
           games_moonlight_client_enabled: "{{ vars.get('games_moonlight_client_enabled') }}"
           pkm_enabled: "{{ vars.get('pkm_enabled') }}"
@@ -183,6 +185,10 @@
         media_enabled: "{{ _dotfiles_roles.get('media', {}).get('enabled', media_enabled) }}"
         media_playlist_tools_enabled: >-
           {{ _dotfiles_roles.get('media', {}).get('playlist_tools_enabled', media_playlist_tools_enabled) }}
+        media_jellyfin_mpv_shim_enabled: >-
+          {{ _dotfiles_roles.get('media', {}).get('jellyfin_mpv_shim_enabled', media_jellyfin_mpv_shim_enabled) }}
+        media_jellyfin_mpv_shim_hyprland_autostart_enabled: >-
+          {{ _dotfiles_roles.get('media', {}).get('jellyfin_mpv_shim_hyprland_autostart_enabled', media_jellyfin_mpv_shim_hyprland_autostart_enabled) }}
         games_enabled: "{{ _dotfiles_roles.get('games', {}).get('enabled', games_enabled) }}"
         games_moonlight_client_enabled: >-
           {{ _dotfiles_roles.get('games', {}).get('moonlight_client_enabled', games_moonlight_client_enabled) }}

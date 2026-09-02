@@ -28,6 +28,74 @@
     - "{{ xdg_config_home }}/ncmpcpp"
     - "{{ xdg_config_home }}/mpv"
 
+- name: Validate Jellyfin MPV Shim inputs
+  ansible.builtin.assert:
+    that:
+      - media_jellyfin_mpv_shim_server_url | length > 0
+      - media_jellyfin_mpv_shim_server_name | length > 0
+      - media_jellyfin_mpv_shim_server_id | length > 0
+      - media_jellyfin_mpv_shim_user_id | length > 0
+      - media_jellyfin_mpv_shim_access_token | length > 0
+      - media_jellyfin_mpv_shim_credential_uuid | length > 0
+      - media_jellyfin_mpv_shim_username | length > 0
+      - media_jellyfin_mpv_shim_client_uuid | length > 0
+      - media_jellyfin_mpv_shim_player_name | length > 0
+      - not (media_jellyfin_mpv_shim_hyprland_autostart_enabled | bool) or (hyprland_enabled | bool)
+    fail_msg: >-
+      Jellyfin MPV Shim is enabled but one or more required downstream vars are
+      missing. Provide the neutral shim vars from your private wrapper before
+      enabling this feature.
+  when: media_jellyfin_mpv_shim_enabled | bool
+
+- name: Ensure Jellyfin MPV Shim config directory exists
+  ansible.builtin.file:
+    path: "{{ xdg_config_home }}/jellyfin-mpv-shim"
+    state: directory
+    mode: "0755"
+  when: media_jellyfin_mpv_shim_enabled | bool
+
+# TODO: Track the unreleased users.json credential model once Jellyfin MPV Shim
+# ships a version beyond v2.10.0. The current released package still expects
+# cred.json, so this role intentionally manages the release-format files today.
+- name: Install Jellyfin MPV Shim config files
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ xdg_config_home }}/jellyfin-mpv-shim/{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - src: jellyfin-mpv-shim/conf.json.j2
+      dest: conf.json
+    - src: jellyfin-mpv-shim/cred.json.j2
+      dest: cred.json
+  when: media_jellyfin_mpv_shim_enabled | bool
+
+- name: Install Jellyfin MPV Shim mpv.conf
+  ansible.builtin.copy:
+    src: jellyfin-mpv-shim/mpv.conf
+    dest: "{{ xdg_config_home }}/jellyfin-mpv-shim/mpv.conf"
+    mode: "0644"
+  when: media_jellyfin_mpv_shim_enabled | bool
+
+- name: Ensure Hyprland drop-in directory exists for Jellyfin MPV Shim
+  ansible.builtin.file:
+    path: "{{ xdg_config_home }}/hypr/conf.d"
+    state: directory
+    mode: "0755"
+  when:
+    - media_jellyfin_mpv_shim_enabled | bool
+    - media_jellyfin_mpv_shim_hyprland_autostart_enabled | bool
+    - hyprland_enabled | bool
+
+- name: Install Hyprland Jellyfin MPV Shim autostart drop-in
+  ansible.builtin.copy:
+    src: hypr/conf.d/90-jellyfin-mpv-shim.conf
+    dest: "{{ xdg_config_home }}/hypr/conf.d/90-jellyfin-mpv-shim.conf"
+    mode: "0644"
+  when:
+    - media_jellyfin_mpv_shim_enabled | bool
+    - media_jellyfin_mpv_shim_hyprland_autostart_enabled | bool
+    - hyprland_enabled | bool
+
 - name: Install media helper scripts
   ansible.builtin.copy:
     src: "{{ item.src }}"

@@ -44,6 +44,8 @@ dotfiles_roles:
     enabled: false
   media:
     enabled: false
+    jellyfin_mpv_shim_enabled: false
+    jellyfin_mpv_shim_hyprland_autostart_enabled: false
   games:
     enabled: false
   pkm:
