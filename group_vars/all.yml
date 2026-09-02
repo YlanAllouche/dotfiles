@@ -99,6 +99,7 @@ oci_enabled: false
 android_dev_enabled: false
 
 browser_bitwarden_enabled: false
+browser_base_private_arg: ""
 games_moonlight_client_enabled: false
 tty_dv_enabled: false
 tty_gh_enabled: false
@@ -108,6 +109,7 @@ tty_neofetch_enabled: false
 tty_pywal_enabled: true
 shell_bootstrap_enabled: false
 tty_tmux_bootstrap_enabled: false
+nvim_bootstrap_plugins_enabled: false
 llm_opencode_enabled: false
 llm_claudecode_enabled: false
 appearance_generate_wallpapers: false
@@ -118,6 +120,11 @@ cloud_aws_enabled: false
 cloud_fly_enabled: false
 cloud_terraform_enabled: false
 oci_podman_enabled: false
+r_lang_radian_enabled: false
+oci_docker_enabled: false
+oci_docker_compose_enabled: false
+oci_docker_service_enabled: false
+oci_minikube_enabled: false
 media_playlist_tools_enabled: false
 media_jellyfin_mpv_shim_enabled: false
 media_jellyfin_mpv_shim_hyprland_autostart_enabled: false

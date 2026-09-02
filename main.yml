@@ -9,3 +9,4 @@
 - import_playbook: playbooks/main.yml
   vars:
     dotfiles_profile: hyprland
+    dotfiles_wrapper_dir: "{{ playbook_dir }}"

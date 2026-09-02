@@ -7,7 +7,10 @@
       {{
         lookup(
           'ansible.builtin.first_found',
-          {'files': ['vars/dotfiles.consumer.yml'], 'paths': [playbook_dir]},
+          {
+            'files': ['vars/dotfiles.consumer.yml'],
+            'paths': [lookup('env', 'PWD'), dotfiles_wrapper_dir | default(playbook_dir), playbook_dir]
+          },
           errors='ignore'
         ) | default('', true)
       }}
@@ -134,7 +137,9 @@
       ansible.builtin.include_vars:
         file: "{{ dotfiles_auto_consumer_config_file }}"
         name: dotfiles_consumer_config
-      when: dotfiles_auto_consumer_config_file | length > 0
+      when:
+        - dotfiles_auto_consumer_config_file | length > 0
+        - dotfiles_auto_consumer_config_file is file
 
     - name: Apply structured consumer role overrides
       ansible.builtin.set_fact:
