@@ -266,6 +266,7 @@ linux_desktop_arch_packages:
   - libnotify
   - libreoffice-fresh
   - mpv
+  - mpv-mpris
   - pcmanfm
   - python-requests
   - slurp
