@@ -62,8 +62,11 @@
   when: not (java_enabled | default(false) | bool)
 
 - name: Bootstrap Neovim plugins
-  # FIX: This headless bootstrap exists, but it still needs a validation pass
-  # for plugin health and first-run behavior on a clean machine.
+  # TODO: Restore locked plugin versions instead of updating on every apply.
+  # TODO: Explicitly install configured Mason servers/tools and wait for completion.
+  # TODO: Install configured Treesitter parsers headlessly and wait for completion.
+  # TODO: Check toolchain prerequisites and run after optional Neovim overlays.
+  # Mason and Treesitter provisioning must report failures to Ansible.
   ansible.builtin.command:
     cmd: nvim --headless "+Lazy! sync" +qa
   environment:

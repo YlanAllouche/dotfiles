@@ -15,4 +15,4 @@ nvim_macos_python_packages:
   - debugpy
   - pynvim
 
-nvim_bootstrap_plugins_enabled: false
+nvim_bootstrap_plugins_enabled: true
