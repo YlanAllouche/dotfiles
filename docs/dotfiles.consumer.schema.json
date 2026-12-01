@@ -183,6 +183,13 @@
             "radian_enabled": { "type": "boolean" }
           }
         },
+        "dotnet": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" }
+          }
+        },
         "java": {
           "type": "object",
           "additionalProperties": false,

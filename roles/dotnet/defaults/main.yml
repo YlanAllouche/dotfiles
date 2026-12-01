@@ -1,0 +1,30 @@
+# Keep SDK 10 available even when Arch/Homebrew advance their default SDK.
+dotnet_arch_packages:
+  - dotnet-sdk-10.0
+  - aspnet-runtime-10.0
+  - aspnet-targeting-pack-10.0
+  - clang
+  - llvm-libs
+  - zlib
+  - openssl
+dotnet_homebrew_packages:
+  - dotnet@10
+  - openssl@3
+  - brotli
+dotnet_root: "{{ (homebrew_prefix ~ '/opt/dotnet@10/libexec') if is_macos | bool else '/usr/share/dotnet' }}"
+dotnet_executable: "{{ (homebrew_prefix ~ '/opt/dotnet@10/bin/dotnet') if is_macos | bool else '/usr/bin/dotnet' }}"
+# Versions can be pinned per tool; existing installations are preserved.
+dotnet_global_tools:
+  - package: EasyDotnet
+    version: "3.4.38"
+    executable: dotnet-easydotnet
+  - package: roslyn-language-server
+    version: "5.13.0-1.26514.10"
+    executable: roslyn-language-server
+  - package: fsautocomplete
+    version: "0.87.0"
+    executable: fsautocomplete
+  - package: fantomas
+    version: "8.1.3"
+    executable: fantomas
+dotnet_bootstrap_plugins_enabled: true

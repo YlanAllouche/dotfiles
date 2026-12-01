@@ -56,6 +56,8 @@ dotfiles_roles:
     enabled: false
   r_lang:
     enabled: false
+  dotnet:
+    enabled: false
   java:
     enabled: false
   share_sync:

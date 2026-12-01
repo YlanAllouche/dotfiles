@@ -39,6 +39,7 @@ Role ownership reference. For entrypoints and profile layering, see `docs/playbo
 
 - `email`: mbsync-based mail account rendering, msmtp, notmuch, neomutt, and mail-adjacent helper tooling.
 - `r_lang`: R install, user library path, default packages.
+- `dotnet`: .NET 10 SDK, ASP.NET, native AOT dependencies, C#/F# tools and Neovim overlays (opt-in). See `roles/dotnet/README.md`.
 - `java`: OpenJDK and Maven.
 - `share_sync`: share root and sync client baseline.
 - `peripherals`: currently dormant hardware-specific notes including Bluetooth and touch/gesture placeholders.

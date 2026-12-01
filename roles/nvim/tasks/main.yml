@@ -61,6 +61,16 @@
     - "{{ xdg_config_home }}/nvim/scripts/trust-corporate-certs.sh"
   when: not (java_enabled | default(false) | bool)
 
+- name: Remove .NET editor overlays when .NET support is disabled
+  ansible.builtin.file:
+    path: "{{ xdg_config_home }}/nvim/{{ item }}"
+    state: absent
+  loop:
+    - lua/plugins/csharp.lua
+    - lua/plugins/fsharp.lua
+    - scripts/dotnet-bootstrap.lua
+  when: not (dotnet_enabled | default(false) | bool)
+
 - name: Bootstrap Neovim plugins
   # TODO: Restore locked plugin versions instead of updating on every apply.
   # TODO: Explicitly install configured Mason servers/tools and wait for completion.
