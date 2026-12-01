@@ -1,0 +1,21 @@
+#!/bin/sh
+# Reuse EasyDotnet's bundled debugger for dotnet-tree's independent DAP action.
+set -eu
+case "$(uname -s)" in
+  Linux) platform=linux ;;
+  Darwin) platform=osx ;;
+  *) echo 'Unsupported netcoredbg platform' >&2; exit 1 ;;
+esac
+case "$(uname -m)" in
+  x86_64) arch=x64 ;;
+  arm64|aarch64) arch=arm64 ;;
+  *) echo 'Unsupported netcoredbg architecture' >&2; exit 1 ;;
+esac
+# NuGet tools keep versioned payloads; select the newest installed payload.
+debugger=$(find "$HOME/.dotnet/tools/.store/easydotnet" -type f \
+  -path "*/tools/netcoredbg/$platform-$arch/netcoredbg" | sort -V | tail -n 1)
+if [ -z "$debugger" ] || [ ! -x "$debugger" ]; then
+  echo 'EasyDotnet bundled netcoredbg is missing; install the EasyDotnet global tool.' >&2
+  exit 1
+fi
+exec "$debugger" "$@"

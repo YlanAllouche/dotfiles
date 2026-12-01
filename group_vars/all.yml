@@ -90,6 +90,7 @@ pim_enabled: false
 email_enabled: false
 r_lang_enabled: false
 java_enabled: false
+dotnet_enabled: false
 share_sync_enabled: false
 llm_enabled: false
 vscode_enabled: false

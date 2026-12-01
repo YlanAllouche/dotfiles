@@ -115,6 +115,7 @@
           r_lang_enabled: "{{ vars.get('r_lang_enabled') }}"
           r_lang_radian_enabled: "{{ vars.get('r_lang_radian_enabled', none) }}"
           java_enabled: "{{ vars.get('java_enabled') }}"
+          dotnet_enabled: "{{ vars.get('dotnet_enabled') }}"
           share_sync_enabled: "{{ vars.get('share_sync_enabled') }}"
           llm_enabled: "{{ vars.get('llm_enabled') }}"
           llm_opencode_enabled: "{{ vars.get('llm_opencode_enabled') }}"
@@ -204,6 +205,7 @@
         r_lang_radian_enabled: >-
           {{ _dotfiles_roles.get('r_lang', {}).get('radian_enabled', r_lang_radian_enabled) }}
         java_enabled: "{{ _dotfiles_roles.get('java', {}).get('enabled', java_enabled) }}"
+        dotnet_enabled: "{{ _dotfiles_roles.get('dotnet', {}).get('enabled', dotnet_enabled) }}"
         share_sync_enabled: "{{ _dotfiles_roles.get('share_sync', {}).get('enabled', share_sync_enabled) }}"
         llm_enabled: "{{ _dotfiles_roles.get('llm', {}).get('enabled', llm_enabled) }}"
         llm_opencode_enabled: >-
@@ -316,6 +318,8 @@
           {{ _dotfiles_raw.r_lang_enabled if _dotfiles_raw.r_lang_enabled != _dotfiles_base.get('r_lang_enabled') else r_lang_enabled }}
         r_lang_radian_enabled: >-
           {{ _dotfiles_raw.r_lang_radian_enabled if _dotfiles_raw.r_lang_radian_enabled is not none else r_lang_radian_enabled }}
+        dotnet_enabled: >-
+          {{ _dotfiles_raw.dotnet_enabled if _dotfiles_raw.dotnet_enabled != _dotfiles_base.get('dotnet_enabled') else dotnet_enabled }}
         java_enabled: >-
           {{ _dotfiles_raw.java_enabled if _dotfiles_raw.java_enabled != _dotfiles_base.get('java_enabled') else java_enabled }}
         share_sync_enabled: >-
@@ -445,6 +449,7 @@
         r_lang_radian_enabled: >-
           {{ dotfiles_r_lang_radian_enabled | default(r_lang_radian_enabled) }}
         java_enabled: "{{ dotfiles_java_enabled | default(java_enabled) }}"
+        dotnet_enabled: "{{ dotfiles_dotnet_enabled | default(dotnet_enabled) }}"
         share_sync_enabled: "{{ dotfiles_share_sync_enabled | default(share_sync_enabled) }}"
         llm_enabled: "{{ dotfiles_llm_enabled | default(llm_enabled) }}"
         llm_opencode_enabled: >-
@@ -593,6 +598,11 @@
       ansible.builtin.include_role:
         name: r_lang
       when: r_lang_enabled | default(false) | bool
+
+    - name: Apply dotnet role
+      ansible.builtin.include_role:
+        name: dotnet
+      when: dotnet_enabled | default(false) | bool
 
     - name: Apply java role
       ansible.builtin.include_role:

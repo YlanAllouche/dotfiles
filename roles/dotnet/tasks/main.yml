@@ -1,0 +1,92 @@
+- name: Require a supported .NET platform
+  ansible.builtin.assert:
+    that: is_archlinux | bool or is_macos | bool
+    fail_msg: The dotnet role supports Arch Linux and macOS.
+
+- name: Install .NET SDK, ASP.NET and native AOT dependencies on Arch
+  become: true
+  community.general.pacman:
+    name: "{{ dotnet_arch_packages }}"
+    state: present
+  when: is_archlinux | bool
+
+- name: Install .NET SDK and native AOT dependencies on macOS
+  community.general.homebrew:
+    name: "{{ dotnet_homebrew_packages }}"
+    state: present
+  when: is_macos | bool
+
+- name: Ensure .NET shell snippet directory exists
+  ansible.builtin.file:
+    path: "{{ active_home }}/.local/config/shell"
+    state: directory
+    mode: '0755'
+
+- name: Install .NET shell environment
+  ansible.builtin.copy:
+    src: shell/50-dotnet.zsh
+    dest: "{{ active_home }}/.local/config/shell/50-dotnet.zsh"
+    mode: '0644'
+
+- name: Install missing per-user .NET tools
+  ansible.builtin.command:
+    argv: "{{ [dotnet_executable, 'tool', 'install', '--global', item.package] + (['--version', item.version] if item.version is defined else (['--prerelease'] if item.prerelease | default(false) else [])) }}"
+    creates: "{{ active_home }}/.dotnet/tools/{{ item.executable }}"
+  environment:
+    HOME: "{{ active_home }}"
+    DOTNET_ROOT: "{{ dotnet_root }}"
+    DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  loop: "{{ dotnet_global_tools }}"
+
+- name: Ensure .NET debugger shim directory exists
+  ansible.builtin.file:
+    path: "{{ active_home }}/.dotnet/tools"
+    state: directory
+    mode: '0755'
+
+- name: Expose EasyDotnet bundled debugger to the solution tree
+  ansible.builtin.copy:
+    src: bin/netcoredbg
+    dest: "{{ active_home }}/.dotnet/tools/netcoredbg"
+    mode: '0755'
+
+- name: Install .NET Neovim overlays
+  ansible.builtin.copy:
+    src: nvim/
+    dest: "{{ xdg_config_home }}/nvim/"
+    mode: preserve
+  when: nvim_enabled | default(false) | bool
+
+- name: Install .NET Neovim plugins
+  ansible.builtin.command:
+    argv:
+      - nvim
+      - --headless
+      - '+Lazy! install easy-dotnet.nvim dotnet-tree.nvim'
+      - '+qa'
+  environment: &dotnet_nvim_environment
+    HOME: "{{ active_home }}"
+    DOTNET_ROOT: "{{ dotnet_root }}"
+    DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    PATH: "{{ dotnet_executable | dirname }}:{{ active_home }}/.dotnet/tools:{{ ansible_env.PATH }}"
+    XDG_CONFIG_HOME: "{{ xdg_config_home }}"
+    XDG_DATA_HOME: "{{ xdg_data_home }}"
+    XDG_STATE_HOME: "{{ xdg_state_home }}"
+    XDG_CACHE_HOME: "{{ xdg_cache_home }}"
+  when:
+    - nvim_enabled | default(false) | bool
+    - dotnet_bootstrap_plugins_enabled | bool
+  changed_when: false
+
+- name: Install .NET Treesitter parsers and check editor wiring
+  ansible.builtin.command:
+    argv:
+      - nvim
+      - --headless
+      - '+luafile {{ xdg_config_home }}/nvim/scripts/dotnet-bootstrap.lua'
+      - '+qa'
+  environment: *dotnet_nvim_environment
+  when:
+    - nvim_enabled | default(false) | bool
+    - dotnet_bootstrap_plugins_enabled | bool
+  changed_when: false
