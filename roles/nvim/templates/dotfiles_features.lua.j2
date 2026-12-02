@@ -1,0 +1,4 @@
+-- Managed by Ansible. Select languages through the consuming profile.
+return {
+  golang = {{ (golang_enabled | default(false) | bool) | ternary('true', 'false') }},
+}

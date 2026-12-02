@@ -31,6 +31,12 @@
     dest: "{{ xdg_config_home }}/nvim/"
     mode: preserve
 
+- name: Export managed language selections to Neovim
+  ansible.builtin.template:
+    src: dotfiles_features.lua.j2
+    dest: "{{ xdg_config_home }}/nvim/lua/dotfiles_features.lua"
+    mode: "0644"
+
 - name: Remove legacy PKM-specific Neovim files from the base config tree
   # NOTES: PKM owns these overlays now. Keep this cleanup pass so machines that
   # received the older base tree converge without carrying stale PKM-only files.

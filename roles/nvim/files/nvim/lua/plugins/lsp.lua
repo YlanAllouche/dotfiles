@@ -1,3 +1,11 @@
+-- Honor an explicit profile selection even when Go or gopls is already installed.
+-- Standalone copies of this config can use an existing Go installation.
+local has_go_support = vim.fn.executable("go") == 1
+local managed_features_ok, managed_features = pcall(require, "dotfiles_features")
+if managed_features_ok and managed_features.golang ~= nil then
+	has_go_support = managed_features.golang == true
+end
+
 return {
 	{
 		"williamboman/mason.nvim",
@@ -31,7 +39,6 @@ return {
 				-- "csharp_ls",
 				"pyright",
 				"ruff",
-				"gopls",
 				"rust_analyzer",
 			}
 			local ensure_tools = {
@@ -41,6 +48,10 @@ return {
 				-- "black", -- fallback formatter for Black-only Python repos
 				"eslint_d", -- js linter
 			}
+
+			if has_go_support then
+				table.insert(ensure_installed, "gopls")
+			end
 
 			if has_java_support then
 				table.insert(ensure_installed, "jdtls")
@@ -61,11 +72,11 @@ return {
 			mason_lspconfig.setup({
 				-- list of servers for mason to install
 				ensure_installed = ensure_installed,
-				-- auto-install configured servers (with lspconfig)
-				automatic_installation = true, -- not the same as ensure_installed
+				-- Only install the explicit list; optional configs must not add tools.
+				automatic_installation = false,
 				-- jdtls is started by the Java ftplugin; letting mason-lspconfig also
 				-- enable it would attach a second, differently configured client.
-				automatic_enable = has_java_support and { exclude = { "jdtls" } } or true,
+				automatic_enable = { exclude = has_go_support and { "jdtls" } or { "jdtls", "gopls" } },
 			})
 
 			mason_tool_installer.setup({
@@ -420,7 +431,7 @@ return {
 			vim.lsp.config.gopls = {
 				capabilities = capabilities,
 			}
-			vim.lsp.enable("gopls")
+			vim.lsp.enable("gopls", has_go_support)
 
 			vim.lsp.config.rust_analyzer = {
 				capabilities = capabilities,
