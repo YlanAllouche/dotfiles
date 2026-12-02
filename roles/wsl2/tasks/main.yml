@@ -1,6 +1,51 @@
-- name: WSL2 role future scope note
+- name: Require Ubuntu on WSL2 for the draft integration
+  ansible.builtin.assert:
+    that:
+      - is_wsl | bool
+      - ansible_facts['distribution'] == 'Ubuntu'
+      - ansible_facts['kernel'] | lower is search('microsoft.*wsl2')
+    fail_msg: The current WSL integration draft supports Ubuntu on WSL2 only.
+
+- name: Check Windows interop
+  ansible.builtin.command:
+    argv: [powershell.exe, -NoProfile, -NonInteractive, -Command, "[Environment]::OSVersion.Platform.ToString()"]
+  register: wsl_windows_probe
+  changed_when: false
+  check_mode: false
+
+- name: Require working Windows interop
+  ansible.builtin.assert:
+    that: "'Win32NT' in wsl_windows_probe.stdout"
+
+- name: Install WSL integration helpers
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ local_bin_dir }}/{{ item }}"
+    mode: "0755"
+  loop: [browser, dotfiles-open, dotfiles-clipboard]
+
+- name: Ensure shell integration directory exists
+  ansible.builtin.file:
+    path: "{{ active_home }}/.local/config/shell"
+    state: directory
+    mode: "0755"
+
+- name: Route desktop opening through the Windows user
+  ansible.builtin.file:
+    src: "{{ local_bin_dir }}/dotfiles-open"
+    dest: "{{ local_bin_dir }}/xdg-open"
+    state: link
+    force: false
+
+- name: Install WSL shell integration
+  ansible.builtin.copy:
+    content: |
+      export BROWSER=browser
+      export DOTFILES_WSL=1
+    dest: "{{ active_home }}/.local/config/shell/90-wsl.zsh"
+    mode: "0644"
+
+- name: Explain experimental support
   ansible.builtin.debug:
-    msg: >-
-      TODO: WSL2 role should eventually prepare the Windows host side first, then
-      hand off to the Arch-in-WSL bootstrap path. This is a scaffold only for now.
+    msg: Windows integration is a first draft. Review docs/windows-wsl.md before applying; VM validation is pending.
   changed_when: false

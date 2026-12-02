@@ -6,6 +6,13 @@ if managed_features_ok and managed_features.golang ~= nil then
 	has_go_support = managed_features.golang == true
 end
 
+local function feature(name, fallback)
+	if managed_features_ok and managed_features[name] ~= nil then
+		return managed_features[name] == true
+	end
+	return fallback
+end
+
 return {
 	{
 		"williamboman/mason.nvim",
@@ -39,7 +46,6 @@ return {
 				-- "csharp_ls",
 				"pyright",
 				"ruff",
-				"rust_analyzer",
 			}
 			local ensure_tools = {
 				"prettier", -- prettier formatter
@@ -51,6 +57,18 @@ return {
 
 			if has_go_support then
 				table.insert(ensure_installed, "gopls")
+			end
+			if feature("rust", true) then
+				table.insert(ensure_installed, "rust_analyzer")
+			end
+			local excluded_servers = { "jdtls" }
+			for server, enabled in pairs({
+				gopls = has_go_support,
+				rust_analyzer = feature("rust", true),
+				r_language_server = feature("r_lang", true),
+				terraformls = feature("terraform", true),
+			}) do
+				if not enabled then table.insert(excluded_servers, server) end
 			end
 
 			if has_java_support then
@@ -76,7 +94,7 @@ return {
 				automatic_installation = false,
 				-- jdtls is started by the Java ftplugin; letting mason-lspconfig also
 				-- enable it would attach a second, differently configured client.
-				automatic_enable = { exclude = has_go_support and { "jdtls" } or { "jdtls", "gopls" } },
+				automatic_enable = { exclude = excluded_servers },
 			})
 
 			mason_tool_installer.setup({
@@ -392,9 +410,9 @@ return {
 			vim.lsp.config.terraformls = {
 				capabilities = capabilities,
 			}
-			vim.lsp.enable("terraformls")
+			vim.lsp.enable("terraformls", feature("terraform", true))
 
-			vim.lsp.enable("r_language_server")
+			vim.lsp.enable("r_language_server", feature("r_lang", true))
 
 			vim.lsp.config.bashls = {
 				capabilities = capabilities,
@@ -443,7 +461,7 @@ return {
 					},
 				},
 			}
-			vim.lsp.enable("rust_analyzer")
+			vim.lsp.enable("rust_analyzer", feature("rust", true))
 
 			vim.lsp.config.tailwindcss = {
 				capabilities = capabilities,

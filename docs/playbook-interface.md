@@ -25,6 +25,7 @@ The current public scenarios are:
 - `playbooks/desktop-wayland.yml`
 - `playbooks/hyprland.yml`
 - `playbooks/macos.yml`
+- `playbooks/windows.yml` (experimental Ubuntu WSL2; see `docs/windows-wsl.md`)
 
 ## Profile Model
 

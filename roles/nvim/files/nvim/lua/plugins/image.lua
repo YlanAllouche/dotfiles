@@ -1,5 +1,8 @@
+local managed, features = pcall(require, "dotfiles_features")
+
 return {
 	"3rd/image.nvim",
+	enabled = not managed or features.images ~= false,
 	build = false,
 	opts = {
 		processor = "magick_cli",

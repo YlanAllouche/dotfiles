@@ -1,0 +1,77 @@
+- name: Require local WSL interop for Windows host setup
+  ansible.builtin.assert:
+    that:
+      - is_wsl | bool
+      - windows_terminal in ['wezterm', 'alacritty', 'existing']
+      - windows_package_backend in ['existing', 'direct', 'winget', 'scoop']
+    fail_msg: This draft supports existing, direct, winget, and scoop backends. Chocolatey is deferred until its user-scope path is validated.
+
+- name: Resolve the host helper path for Windows
+  ansible.builtin.command:
+    argv: [wslpath, -w, "{{ role_path }}/files/host.ps1"]
+  register: windows_helper_path
+  changed_when: false
+  check_mode: false
+
+- name: Discover the Windows user profile
+  ansible.builtin.command:
+    argv: [powershell.exe, -NoProfile, -NonInteractive, -File, "{{ windows_helper_path.stdout }}", -Action, Probe]
+  register: windows_probe_output
+  changed_when: false
+  check_mode: false
+
+- name: Parse Windows user paths
+  ansible.builtin.set_fact:
+    windows_probe: "{{ windows_probe_output.stdout | from_json }}"
+
+- name: Translate the Windows home directory
+  ansible.builtin.command:
+    argv: [wslpath, -u, "{{ windows_probe.home }}"]
+  register: windows_home_path
+  changed_when: false
+  check_mode: false
+
+- name: Ensure the host plan directory exists
+  ansible.builtin.file:
+    path: "{{ consumer_contract_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Write the Windows host application plan
+  ansible.builtin.copy:
+    content: >-
+      {{ {'backend': windows_package_backend, 'backends': windows_app_backends,
+          'terminal': windows_terminal, 'vscode': windows_vscode_enabled | bool,
+          'wslExtension': windows_vscode_wsl_extension | bool,
+          'glazewm': windows_glazewm_enabled | bool, 'zebar': windows_zebar_enabled | bool,
+          'weztermVersion': windows_wezterm_version,
+          'weztermSha256': windows_wezterm_sha256} | to_nice_json }}
+    dest: "{{ consumer_contract_dir }}/windows-host.json"
+    mode: "0600"
+
+- name: Resolve the host plan path for Windows
+  ansible.builtin.command:
+    argv: [wslpath, -w, "{{ consumer_contract_dir }}/windows-host.json"]
+  register: windows_plan_path
+  changed_when: false
+  check_mode: false
+
+- name: Apply Windows applications as the current Windows user
+  ansible.builtin.command:
+    argv: [powershell.exe, -NoProfile, -NonInteractive, -File, "{{ windows_helper_path.stdout }}", -Action, Apply, -PlanPath, "{{ windows_plan_path.stdout }}"]
+  register: windows_host_result
+  changed_when: (windows_host_result.stdout | from_json).changed | bool
+  when: not ansible_check_mode
+
+- name: Configure WezTerm for the selected WSL distribution
+  ansible.builtin.template:
+    src: wezterm.lua.j2
+    dest: "{{ windows_home_path.stdout }}/.wezterm.lua"
+    force: "{{ windows_replace_terminal_config | bool }}"
+    mode: "0644"
+  when: windows_terminal == 'wezterm'
+
+- name: Explain Windows check mode limitations
+  ansible.builtin.debug:
+    msg: Check mode probes Windows and renders configuration changes; application installs are deferred to a normal apply.
+  when: ansible_check_mode

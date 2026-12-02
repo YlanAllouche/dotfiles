@@ -5,6 +5,16 @@ vim.opt.smartcase = true
 vim.opt.cursorline = true
 vim.opt.signcolumn = "yes:1" -- Exactly 1 column for signs (minimized width)
 vim.opt.clipboard:append("unnamedplus")
+local managed, features = pcall(require, "dotfiles_features")
+if managed and features.wsl then
+	local helper = vim.fn.expand("~/.local/bin/dotfiles-clipboard")
+	vim.g.clipboard = {
+		name = "Windows clipboard via WSL",
+		copy = { ["+"] = { helper, "copy" }, ["*"] = { helper, "copy" } },
+		paste = { ["+"] = { helper, "paste" }, ["*"] = { helper, "paste" } },
+		cache_enabled = 0,
+	}
+end
 vim.opt.backspace = "indent,eol,start"
 vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2

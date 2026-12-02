@@ -1,0 +1,71 @@
+- name: Install editor prerequisites on Ubuntu
+  become: true
+  ansible.builtin.apt:
+    name: "{{ nvim_ubuntu_packages }}"
+    install_recommends: false
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: ubuntu_install_packages | default(true) | bool
+
+- name: Require a published Neovim architecture
+  ansible.builtin.assert:
+    that: ansible_facts['architecture'] in nvim_ubuntu_archives
+
+- name: Select Neovim archive
+  ansible.builtin.set_fact:
+    nvim_ubuntu_archive: "{{ nvim_ubuntu_archives[ansible_facts['architecture']] }}"
+    nvim_ubuntu_install_dir: "{{ xdg_data_home }}/nvim-binaries/{{ nvim_ubuntu_version }}"
+
+- name: Ensure binary installation directory exists
+  ansible.builtin.file:
+    path: "{{ nvim_ubuntu_install_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Download the pinned official Neovim archive
+  ansible.builtin.get_url:
+    url: "https://github.com/neovim/neovim/releases/download/{{ nvim_ubuntu_version }}/{{ nvim_ubuntu_archive.name }}.tar.gz"
+    dest: "{{ xdg_cache_home }}/{{ nvim_ubuntu_archive.name }}-{{ nvim_ubuntu_version }}.tar.gz"
+    checksum: "sha256:{{ nvim_ubuntu_archive.sha256 }}"
+    mode: "0644"
+
+- name: Extract Neovim without compiling
+  ansible.builtin.unarchive:
+    src: "{{ xdg_cache_home }}/{{ nvim_ubuntu_archive.name }}-{{ nvim_ubuntu_version }}.tar.gz"
+    dest: "{{ nvim_ubuntu_install_dir }}"
+    remote_src: true
+    creates: "{{ nvim_ubuntu_install_dir }}/{{ nvim_ubuntu_archive.name }}/bin/nvim"
+
+- name: Expose the managed Neovim binary
+  ansible.builtin.file:
+    src: "{{ nvim_ubuntu_install_dir }}/{{ nvim_ubuntu_archive.name }}/bin/nvim"
+    dest: "{{ local_bin_dir }}/nvim"
+    state: link
+    force: false
+
+- name: Select the editor Node runtime
+  ansible.builtin.set_fact:
+    nvim_node_archive: "node-{{ nvim_node_version }}-linux-{{ nvim_node_archives[ansible_facts['architecture']].arch }}"
+
+- name: Download the pinned editor Node runtime
+  ansible.builtin.get_url:
+    url: "https://nodejs.org/dist/{{ nvim_node_version }}/{{ nvim_node_archive }}.tar.xz"
+    dest: "{{ xdg_cache_home }}/{{ nvim_node_archive }}.tar.xz"
+    checksum: "sha256:{{ nvim_node_archives[ansible_facts['architecture']].sha256 }}"
+    mode: "0644"
+
+- name: Extract the editor Node runtime without compiling
+  ansible.builtin.unarchive:
+    src: "{{ xdg_cache_home }}/{{ nvim_node_archive }}.tar.xz"
+    dest: "{{ nvim_ubuntu_install_dir }}"
+    remote_src: true
+    creates: "{{ nvim_ubuntu_install_dir }}/{{ nvim_node_archive }}/bin/node"
+
+- name: Expose the editor Node runtime and npm
+  ansible.builtin.file:
+    src: "{{ nvim_ubuntu_install_dir }}/{{ nvim_node_archive }}/bin/{{ item }}"
+    dest: "{{ local_bin_dir }}/{{ item }}"
+    state: link
+    force: false
+  loop: [node, npm, npx]

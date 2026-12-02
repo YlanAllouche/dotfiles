@@ -1,0 +1,2 @@
+# Managed feature selection, loaded before optional shell integrations.
+export DOTFILES_BUN_ENABLED={{ (shell_bun_enabled | bool) | ternary('1', '0') }}

@@ -29,7 +29,7 @@ Role ownership reference. For entrypoints and profile layering, see `docs/playbo
 
 ## Editor and workflow roles
 
-- `nvim`: base Neovim install and imported config tree.
+- `nvim`: base Neovim install, Ubuntu binary/editor runtime downloads, imported config tree, and managed editor feature selection.
 - `pkm`: Obsidian, obsidian.json, capturemd/dashboard-md, dataview/markdown overlays.
 - `pim`: calendar, sync, task, and mail-adjacent PIM tooling.
 - `llm`: opt-in LLM tooling such as OpenCode and Claude Code.
@@ -49,12 +49,13 @@ Role ownership reference. For entrypoints and profile layering, see `docs/playbo
 - `oci`: optional podman/docker/k3-style container tooling.
 - `android_dev`: Android platform tools, off by default.
 - `hammerspoon`: currently unwired macOS automation placeholder.
-- `wsl2`: future Windows/WSL bootstrap scaffold, currently unwired.
+- `wsl2`: experimental Ubuntu WSL2 checks, Windows URL/file opening, and text clipboard helpers.
+- `windows_host`: experimental current-user Windows application setup and WezTerm configuration through local WSL interop.
 
 ## Current boundaries to refine later
 
 - Some PKM-specific Neovim behavior still exists in the imported base Neovim tree and is then overlaid by `pkm`.
-- Common language tooling can intentionally leak into `nvim` where that is the practical boundary.
+- `nvim` owns baseline editor runtimes; optional language tools must honor the selected features instead of implicitly enabling SDK roles.
 - Browser, PKM, desktop, and shell scripts still need a second pass to reduce overlap and move more logic into clearly owned folders.
 - Base roles should avoid deleting files that are intentionally reintroduced by overlay roles during the same run.
 

@@ -51,7 +51,7 @@
         platform_family: "{{ 'macos' if ansible_facts['system'] == 'Darwin' else 'linux' }}"
         is_macos: "{{ ansible_facts['system'] == 'Darwin' }}"
         is_linux: "{{ ansible_facts['system'] == 'Linux' }}"
-        is_wsl: "{{ ansible_facts['kernel'] is search('WSL') or ansible_facts['kernel'] is search('Microsoft') }}"
+        is_wsl: "{{ ansible_facts['kernel'] | lower is search('microsoft|wsl') }}"
         is_archlinux: "{{ ansible_facts['distribution'] == 'Archlinux' }}"
 
     - name: Normalize runtime path variables
@@ -481,6 +481,11 @@
       ansible.builtin.include_role:
         name: common
 
+    - name: Apply WSL integration role
+      ansible.builtin.include_role:
+        name: wsl2
+      when: wsl2_enabled | default(false) | bool
+
     - name: Apply browser_base role
       ansible.builtin.include_role:
         name: browser_base
@@ -643,3 +648,8 @@
       ansible.builtin.include_role:
         name: android_dev
       when: android_dev_enabled | default(false) | bool
+
+    - name: Apply local Windows host integration
+      ansible.builtin.include_role:
+        name: windows_host
+      when: windows_host_enabled | default(false) | bool

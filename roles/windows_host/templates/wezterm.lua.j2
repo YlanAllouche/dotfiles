@@ -1,0 +1,13 @@
+-- Managed by dotfiles when no existing config was present, or replacement was enabled.
+local wezterm = require("wezterm")
+local config = wezterm.config_builder()
+config.color_scheme = "Builtin Solarized Dark"
+config.font_size = 11
+config.default_prog = {
+  "wsl.exe",
+{% if windows_wsl_distribution | length > 0 %}
+  "--distribution", {{ windows_wsl_distribution | to_json(ensure_ascii=False) }},
+{% endif %}
+  "--cd", "~", "--exec", "zsh", "-l",
+}
+return config

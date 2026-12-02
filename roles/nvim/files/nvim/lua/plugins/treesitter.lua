@@ -31,6 +31,17 @@ local parsers_to_install = {
 	"xml",
 }
 
+local managed, features = pcall(require, "dotfiles_features")
+if managed then
+	local optional = {
+		go = "golang", r = "r_lang", java = "java", kotlin = "java",
+		groovy = "java", c_sharp = "dotnet", rust = "rust",
+	}
+	parsers_to_install = vim.tbl_filter(function(parser)
+		return not optional[parser] or features[optional[parser]] ~= false
+	end, parsers_to_install)
+end
+
 local function setup_treesitter_compat()
 	local parsers = require("nvim-treesitter.parsers")
 	parsers.ft_to_lang = parsers.ft_to_lang or vim.treesitter.language.get_lang

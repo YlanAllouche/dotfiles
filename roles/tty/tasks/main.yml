@@ -1,3 +1,41 @@
+- name: Install tty packages on Ubuntu
+  become: true
+  ansible.builtin.apt:
+    name: >-
+      {{ tty_ubuntu_packages
+         + (['gh'] if tty_gh_enabled | bool else [])
+         + (['glab'] if tty_glab_enabled | bool else [])
+         + (['newsboat'] if tty_newsboat_enabled | bool else []) }}
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    install_recommends: false
+  when:
+    - ansible_facts['distribution'] == 'Ubuntu'
+    - ubuntu_install_packages | default(true) | bool
+
+- name: Check Ubuntu CLI binary paths
+  ansible.builtin.stat:
+    path: "{{ item.src }}"
+  loop:
+    - {src: /usr/bin/fdfind, dest: fd}
+    - {src: /usr/bin/batcat, dest: bat}
+  register: tty_ubuntu_cli_paths
+  when: ansible_facts['distribution'] == 'Ubuntu'
+
+- name: Expose Ubuntu CLI names in the user bin directory
+  ansible.builtin.file:
+    src: "{{ item.item.src }}"
+    dest: "{{ local_bin_dir }}/{{ item.item.dest }}"
+    state: link
+    force: false
+  loop: "{{ tty_ubuntu_cli_paths.results }}"
+  loop_control:
+    label: "{{ item.item.dest }}"
+  when:
+    - ansible_facts['distribution'] == 'Ubuntu'
+    - item.stat.exists
+
 - name: Install tty packages on Arch
   become: true
   community.general.pacman:
@@ -316,8 +354,6 @@
     dest: "{{ item.dest }}"
     mode: "{{ item.mode | default('0644') }}"
   loop:
-    - src: ranger/rc.conf
-      dest: "{{ xdg_config_home }}/ranger/rc.conf"
     - src: ranger/rifle.conf
       dest: "{{ xdg_config_home }}/ranger/rifle.conf"
     - src: ranger/scope.sh
@@ -327,6 +363,15 @@
       dest: "{{ xdg_config_home }}/ranger/commands.py"
     - src: ranger/plugins/unicode_icons.py
       dest: "{{ xdg_config_home }}/ranger/plugins/unicode_icons.py"
+
+- name: Install Ranger config with selected image preview support
+  ansible.builtin.copy:
+    content: >-
+      {{ lookup('file', role_path ~ '/files/ranger/rc.conf')
+         | regex_replace('(?m)^set preview_images .*$',
+                         'set preview_images ' ~ ((nvim_images_enabled | default(true) | bool) | ternary('true', 'false'))) }}
+    dest: "{{ xdg_config_home }}/ranger/rc.conf"
+    mode: "0644"
 
 - name: Check existing tmux-sessionizer link target
   ansible.builtin.stat:

@@ -1,0 +1,16 @@
+# Experimental: local Ubuntu WSL2 controller; no Windows remoting required.
+- name: Check the Windows WSL entrypoint before changing the machine
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Require an Ubuntu WSL2 target
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Ubuntu'
+          - ansible_facts['distribution_version'] is version('24.04', '>=')
+          - ansible_facts['kernel'] | lower is search('microsoft.*wsl2')
+        fail_msg: Run this experimental entrypoint locally inside Ubuntu 24.04 or newer on WSL2.
+
+- import_playbook: main.yml
+  vars:
+    dotfiles_profile: windows-wsl

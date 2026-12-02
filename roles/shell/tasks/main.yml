@@ -1,3 +1,22 @@
+- name: Install shell packages on Ubuntu
+  become: true
+  ansible.builtin.apt:
+    name: "{{ shell_ubuntu_packages }}"
+    install_recommends: false
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when:
+    - ansible_facts['distribution'] == 'Ubuntu'
+    - ubuntu_install_packages | default(true) | bool
+
+- name: Install user-local Antidote on Ubuntu
+  ansible.builtin.git:
+    repo: https://github.com/mattmc3/antidote.git
+    dest: "{{ xdg_data_home }}/antidote"
+    version: "{{ shell_antidote_version }}"
+  when: ansible_facts['distribution'] == 'Ubuntu'
+
 - name: Install shell packages on Arch
   become: true
   community.general.pacman:
@@ -57,6 +76,8 @@
     dest: "{{ active_home }}/.local/config/shell/{{ item.dest }}"
     mode: "0644"
   loop:
+    - src: features.zsh.j2
+      dest: 00-features.zsh
     - src: path.zsh.j2
       dest: 10-path.zsh
     - src: brew.zsh.j2
@@ -82,4 +103,7 @@
   ansible.builtin.user:
     name: "{{ active_user }}"
     shell: "{{ '/bin/zsh' if is_macos else '/usr/bin/zsh' }}"
-  when: not is_macos | bool
+  when:
+    - not is_macos | bool
+    - shell_change_login_shell | bool
+    - ansible_facts['distribution'] != 'Ubuntu' or (ubuntu_install_packages | default(true) | bool)

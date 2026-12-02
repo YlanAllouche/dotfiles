@@ -1,4 +1,11 @@
 -- Managed by Ansible. Select languages through the consuming profile.
 return {
   golang = {{ (golang_enabled | default(false) | bool) | ternary('true', 'false') }},
+  r_lang = {{ (r_lang_enabled | default(false) | bool) | ternary('true', 'false') }},
+  images = {{ (nvim_images_enabled | default(true) | bool) | ternary('true', 'false') }},
+  rust = {{ (nvim_rust_enabled | default(true) | bool) | ternary('true', 'false') }},
+  terraform = {{ (nvim_terraform_enabled | default(true) | bool) | ternary('true', 'false') }},
+  java = {{ (java_enabled | default(false) | bool) | ternary('true', 'false') }},
+  dotnet = {{ (dotnet_enabled | default(false) | bool) | ternary('true', 'false') }},
+  wsl = {{ (is_wsl | default(false) | bool) | ternary('true', 'false') }},
 }

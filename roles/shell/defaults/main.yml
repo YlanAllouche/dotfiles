@@ -1,3 +1,8 @@
+shell_change_login_shell: true
+shell_bun_enabled: true
+shell_ubuntu_packages: [zsh]
+shell_antidote_version: v1.9.10
+
 shell_arch_packages:
   - zsh
 

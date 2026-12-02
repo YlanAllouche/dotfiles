@@ -1,3 +1,26 @@
+tty_ubuntu_packages:
+  - bat
+  - bc
+  - btop
+  - cloc
+  - curl
+  - eza
+  - fd-find
+  - fzf
+  - git
+  - jq
+  - less
+  - lsof
+  - ranger
+  - ripgrep
+  - rsync
+  - tig
+  - tmux
+  - unzip
+  - wget
+  - yq
+  - zip
+
 tty_arch_packages:
   - bc
   - gitmux

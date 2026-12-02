@@ -1,0 +1,13 @@
+# Existing applications are accepted without installing a package manager.
+windows_package_backend: direct
+windows_app_backends: {}
+windows_terminal: wezterm
+windows_vscode_enabled: true
+windows_vscode_wsl_extension: true
+windows_glazewm_enabled: false
+windows_zebar_enabled: false
+windows_wezterm_version: 20240203-110809-5046fc22
+windows_wezterm_sha256: 57e5d03b585303d81e8b8e96d1230362852eb39aca92b3b29c7a42cfb82f9ac4
+windows_wsl_distribution: "{{ lookup('env', 'WSL_DISTRO_NAME') }}"
+# Configure only an absent file by default; opt in to owning an existing config.
+windows_replace_terminal_config: false

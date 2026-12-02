@@ -18,6 +18,7 @@ Useful entrypoints:
 - `playbooks/desktop-wayland.yml`: GUI + Wayland baseline.
 - `playbooks/hyprland.yml`: Hyprland-focused desktop path.
 - `playbooks/macos.yml`: reusable public macOS baseline.
+- `playbooks/windows.yml`: experimental local Ubuntu WSL2 + Windows host setup; see `docs/windows-wsl.md` before applying.
 
 ## Local Apply
 
@@ -73,6 +74,8 @@ For inline role-only remote iteration, see `docs/ansible-patterns.md`.
 
 ## Documentation Map
 
+- `docs/windows-wsl.md`: experimental Ubuntu WSL/Windows bootstrap, defaults, and current limitations.
+- `docs/windows-wsl-plan.md`: draft Windows/Ubuntu WSL design, restricted-user defaults, and VM acceptance checks.
 - `docs/playbook-interface.md`: public entrypoints, profile model, and downstream wrapper contract.
 - `docs/ansible-patterns.md`: operational rules, inline playbook examples, package policy, and migration patterns.
 - `docs/role-map.md`: role inventory and ownership boundaries.

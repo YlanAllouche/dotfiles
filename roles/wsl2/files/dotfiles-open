@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Open one URL or local path through the Windows user's default application."""
+import base64
+import pathlib
+import re
+import subprocess
+import sys
+
+if len(sys.argv) != 2:
+    sys.exit("usage: dotfiles-open URL_OR_PATH")
+target = sys.argv[1]
+if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", target):
+    target = subprocess.check_output(
+        ["wslpath", "-w", str(pathlib.Path(target).expanduser().resolve())], text=True
+    ).strip()
+# Encode data separately so quotes, spaces and PowerShell syntax stay literal.
+data = base64.b64encode(target.encode()).decode()
+script = f"Start-Process -FilePath ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{data}')))"
+encoded = base64.b64encode(script.encode("utf-16-le")).decode()
+subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded], check=True)

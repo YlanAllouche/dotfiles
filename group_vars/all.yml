@@ -16,7 +16,7 @@ active_home: >-
 platform_family: "{{ 'macos' if ansible_facts['system'] == 'Darwin' else 'linux' }}"
 is_macos: "{{ ansible_facts['system'] == 'Darwin' }}"
 is_linux: "{{ ansible_facts['system'] == 'Linux' }}"
-is_wsl: "{{ ansible_facts['kernel'] is search('WSL') or ansible_facts['kernel'] is search('Microsoft') }}"
+is_wsl: "{{ ansible_facts['kernel'] | lower is search('microsoft|wsl') }}"
 is_archlinux: "{{ ansible_facts['distribution'] == 'Archlinux' }}"
 
 xdg_config_home: "{{ active_home }}/.config"

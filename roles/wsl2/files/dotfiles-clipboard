@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Bridge UTF-8 text to the Windows clipboard without shell interpolation."""
+import base64
+import subprocess
+import sys
+
+if sys.argv[1:] == ["copy"]:
+    data = base64.b64encode(sys.stdin.buffer.read()).decode()
+    script = "Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd())))"
+elif sys.argv[1:] == ["paste"]:
+    script = "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::Write((Get-Clipboard -Raw))"
+else:
+    sys.exit("usage: dotfiles-clipboard copy|paste")
+encoded = base64.b64encode(script.encode("utf-16-le")).decode()
+subprocess.run(
+    ["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+    input=data.encode() if sys.argv[1] == "copy" else None,
+    check=True,
+)
