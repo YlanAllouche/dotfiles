@@ -107,6 +107,28 @@ assert(config.default_prog[3] == 'Ubuntu Dév "work"')
                                     capture_output=True, text=True, env=environment, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    @unittest.skipUnless(shutil.which("ansible-playbook"), "Ansible is required")
+    def test_failed_host_command_keeps_original_error(self):
+        tasks = yaml.safe_load((ROOT / "roles/windows_host/tasks/main.yml").read_text())
+        task = next(t for t in tasks if t.get("register") == "windows_host_result")
+        task["ansible.builtin.command"]["argv"] = [
+            sys.executable, "-c", "import sys; sys.stderr.write('host installation failure'); sys.exit(2)"
+        ]
+        task["ignore_errors"] = True
+        with tempfile.TemporaryDirectory(prefix="dotfiles-host-error-check-") as directory:
+            play = [{"hosts": "localhost", "connection": "local", "gather_facts": False,
+                     "tasks": [task, {"ansible.builtin.assert": {"that": [
+                         "windows_host_result.failed", "not windows_host_result.changed",
+                         "windows_host_result.stderr == 'host installation failure'",
+                         "windows_host_result.rc == 2",
+                     ]}}]}]
+            playfile = Path(directory) / "failure.yml"
+            playfile.write_text(yaml.safe_dump(play))
+            result = subprocess.run(["ansible-playbook", "-i", "localhost,", str(playfile)],
+                                    capture_output=True, text=True, timeout=60,
+                                    env=dict(os.environ, ANSIBLE_CONFIG=str(ROOT / "ansible.cfg")))
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

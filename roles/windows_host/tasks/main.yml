@@ -60,7 +60,7 @@
   ansible.builtin.command:
     argv: [powershell.exe, -NoProfile, -NonInteractive, -File, "{{ windows_helper_path.stdout }}", -Action, Apply, -PlanPath, "{{ windows_plan_path.stdout }}"]
   register: windows_host_result
-  changed_when: (windows_host_result.stdout | from_json).changed | bool
+  changed_when: windows_host_result.rc == 0 and ((windows_host_result.stdout | from_json).changed | bool)
   when: not ansible_check_mode
 
 - name: Configure WezTerm for the selected WSL distribution
